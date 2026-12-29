@@ -8,7 +8,7 @@ const cuenta_=t=>S.ed.filter(b=>b.t==t).length;
 const CELDAS={muros:[[-5,-3],[-4,-3],[5,-3],[6,-3]],puas:[[-6,-3],[7,-3]]};
 
 /* ---------- pestañas ---------- */
-const ABRE={obra:()=>true,viaje:()=>S.n>1||hizo('talar')||S.viajes<viajesMax(),gente:()=>S.n>2||S.gente.length>0&&(S.n>1||hizo('volver')),arma:()=>S.n>1,casa:()=>S.n>1,mis:()=>S.n>2,mapa:()=>S.n>3};
+const ABRE={obra:()=>true,viaje:()=>S.n>1||hizo('talar')||S.viajes<viajesMax(),gente:()=>S.n>2||S.gente.length>0&&(S.n>1||hizo('volver')),arma:()=>S.n>1,nico:()=>S.niv>0,casa:()=>S.n>1,mis:()=>S.n>2,mapa:()=>S.n>3};
 const abierta=k=>!tut()||!ABRE[k]||ABRE[k]();
 
 /* ---------- pasos ---------- */
@@ -28,7 +28,7 @@ const PASOS=[
  {id:'tiros',si:()=>modo=='noche'&&noche.ol==0,t:'Ya vienen',d:'Las flechas rojas marcan por dónde. Apuntá con el mouse, disparás con clic y recargás con R. La pistola tiene balas infinitas.',ok:()=>false},
  {id:'aguantar',si:()=>modo=='noche'&&noche.tregua<=0,t:'Que no lleguen a la casa',d:'Con E reparás lo roto que tengas cerca, con Q usás un botiquín y con Espacio esquivás.',ok:()=>false,dur:14},
  {id:'tregua',si:()=>modo=='noche'&&noche.ol>0&&noche.tregua>0,t:'Tregua',d:'Unos segundos para reparar y construir. Con Enter viene la próxima oleada.',ok:()=>false,dur:12},
- {id:'armas',si:()=>modo=='dia'&&S.n>1,t:'Mirá tus armas',d:'Hoy se abren dos pestañas. Empezá por Armas.',ok:()=>pest=='arma',x:'La escopeta es buena primera compra. Las molotov se tiran con G, y el arma de mano se usa con F. Los accesorios pueden esperar unos días.',sel:pes('arma')},
+ {id:'armas',si:()=>modo=='dia'&&S.n>1,t:'Mirá tus armas',d:'Hoy se abren pestañas nuevas. Empezá por Armas.',ok:()=>pest=='arma',x:'La escopeta es buena primera compra. Las molotov se tiran con G, y el arma de mano se usa con F. Los accesorios pueden esperar unos días.',sel:pes('arma')},
  {id:'casa',si:()=>modo=='dia'&&S.n>1,t:'Hacé crecer la casa',d:'Ahora abrí la pestaña Casa.',ok:()=>pest=='casa',x:'Ampliarla la hace más resistente y habilita construcciones y armas nuevas. Es la mejora más importante: guardá materiales para eso. Acá también reparás todo junto.',sel:pes('casa')},
  {id:'comida',si:()=>modo=='dia'&&S.n>1,t:'Cuidá la comida',d:'Una huerta da 2 de comida cada mañana, y el kiosco y el supermercado casi siempre tienen.',ok:()=>false,x:1},
  {id:'mis',si:()=>modo=='dia'&&S.n>2,t:'Hay misiones',d:'Se abrió la última pestaña: Misiones.',ok:()=>pest=='mis',x:'El encargo cambia cada día y paga con materiales. Las misiones grandes dan un beneficio para siempre, y podés llevar dos a la vez.',sel:pes('mis')},
@@ -59,7 +59,7 @@ const vista0=obraVista;obraVista=function(){vista0();if(modo!='dia')return;const
 
 /* ---------- enganches ---------- */
 const nueva0=nueva;nueva=function(d){const s=nueva0(d);if(tutNace)s.tut={h:{},m:s.ed.filter(b=>b.t=='muro').length};return s};
-const empezar0=empezar;empezar=function(d,p){tutNace=!!tutSi;tutMov=0;tutPos=null;try{empezar0(d,p)}finally{tutNace=false}};
+const empezar0=empezar;empezar=function(...a){tutNace=!!tutSi;tutMov=0;tutPos=null;try{empezar0(...a)}finally{tutNace=false}};
 const ui0=ui;ui=function(){if(S&&modo!='menu'&&!abierta(pest))pest='obra';ui0();if(!tut()||$('panel').hidden)return;
  for(const b of document.querySelectorAll('#tabs [data-v]'))if(!abierta(b.dataset.v))b.remove();
  if(pest=='obra'&&S.n<3)for(const b of document.querySelectorAll('#cont .it[data-a=obra]:disabled'))b.remove();

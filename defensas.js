@@ -19,7 +19,7 @@ function pasoDefensas(dt){
  for(const b of S.ed)if(b.t=='aceite'&&b.en>0){b.en-=dt;b.tk-=dt;
   if(b.pr>0){b.pr-=dt;if(b.pr<=0)for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=b.x+a,Y=b.y+c;if(dentro(X,Y))enciende(W.grid[id(X,Y)])}}
   if(Math.random()<.5)fx.push({x:b.x*T+azar(1,15),y:b.y*T+azar(4,15),vx:azar(-6,6),vy:azar(-45,-20),t:azar(.2,.5),c:['#ffe45c','#ff9a3d','#e2483d'][ent(0,2)],s:ent(2,4)});
-  if(b.tk<=0){b.tk=.4;const c=centro(b),d=EDIF.aceite.q*.4*(1+.5*(b.l-1))*(1+.15*perk('torr'));for(const z of zs)if(!z.fin&&Math.abs(z.x-c.x)<11&&Math.abs(z.y-c.y)<11){daña(z,d);prendeZ(z,2.5)}
+  if(b.tk<=0){b.tk=.4;const c=centro(b),d=EDIF.aceite.q*.4*(1+.5*(b.l-1))*Math.max(.4,1+.15*perk('torr')+mo('torr'));for(const z of zs)if(!z.fin&&Math.abs(z.x-c.x)<11&&Math.abs(z.y-c.y)<11){daña(z,d);prendeZ(z,2.5)}
    if(!J.muerto&&Math.abs(J.x-c.x)<8&&Math.abs(J.y-c.y)<8)lastima(7);for(const g of pisables())if(Math.abs(g.x-c.x)<8&&Math.abs(g.y-c.y)<8)hiere(g,7);
    for(const[a,e]of[[1,0],[-1,0],[0,1],[0,-1]]){const q=dentro(b.x+a,b.y+e)&&W.grid[id(b.x+a,b.y+e)];if(q&&(q.t=='muro'||q.t=='puerta'))rompe(q,3)}}
   if(b.en<=0){b.en=0;b.vac=1}}

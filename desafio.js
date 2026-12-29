@@ -1,19 +1,19 @@
 // Desafío diario: una noche, cinco oleadas, puntaje por cómo terminás y premio para la partida principal.
-const OLAS_N=5,DES_NOCHE=8,OLA_PESO=[22,34,47,60,66],BALAS_TOPE=250,RACHA_PJ=3;
+const OLAS_N=5,DES_NOCHE=8,OLA_PESO=[22,34,46,56,60],BALAS_TOPE=250,RACHA_PJ=3;
 const nomNoche=()=>S.diario?'Desafío':`Noche ${S.n}`;
 const GIROS={lluvia:{n:'Diluvio',d:'Llueve toda la noche: el fuego dura menos.'},horda:{n:'Horda doble',d:'Vienen 30% más de zombies, pero arrancás con 40% más de materiales.'},manos:{n:'A mano',d:'No se pueden construir torretas. Tus armas pegan 30% más.'},vecinos:{n:'Casa llena',d:'Arrancás con dos personas a cargo.'}};
 // tema de las oleadas 2, 3 y 4; la 1 es común y en la 5 llega un jefe
 const TEMAS={corren:{n:'estampida',l:['corredor']},pesan:{n:'pesados',l:['gordo','blindado']},escupen:{n:'escupidores',l:['escupidor']},saltan:{n:'saltadores',l:['saltador']},zona:{n:'los de la zona',l:null}};
-function reglas(f){const r=mul(hashS('uno'+f)),de=l=>l[r()*l.length|0],per=de(Object.keys(PJ).filter(k=>k!='tito')),giro=de(Object.keys(GIROS)),zn=de(ORDEN),jefe=de(['coloso','llamador','apagador']),t=Object.keys(TEMAS).filter(k=>k!='zona'||zn!='barrio'),temas=[];while(temas.length<3)temas.push(t.splice(r()*t.length|0,1)[0]);return{per,giro,zn,jefe,temas}}
+function reglas(f){const r=mul(hashS('uno'+f)),de=l=>l[r()*l.length|0],per='nico',giro=de(Object.keys(GIROS)),zn=de(ORDEN),jefe=de(['coloso','llamador','apagador']),t=Object.keys(TEMAS).filter(k=>k!='zona'||zn!='barrio'),temas=[];while(temas.length<3)temas.push(t.splice(r()*t.length|0,1)[0]);const cs=Object.keys(CARTAS).filter(k=>!CARTAS[k].dia),cartas=[];while(cartas.length<3)cartas.push(cs.splice(r()*cs.length|0,1)[0]);return{per,giro,zn,jefe,temas,cartas}}
 const olaPeso=o=>OLA_PESO[o-1]*(giro('horda')?1.3:giro('manos')?.68:1);
 const temaDe=o=>TEMAS[reglas(S.diario).temas[o-2]];
 const olaNombre=o=>o==1?'los primeros':o==OLAS_N?ZOMB[reglas(S.diario).jefe].n.toLowerCase():temaDe(o).n;
 function olaTipo(o){const t=temaDe(o);if(!t||Math.random()>.65)return tipoAzar(S.n);const l=t.l||Object.keys(ZOMB).filter(k=>ZOMB[k].w&&ZOMB[k].zona==zonaAct());return l[ent(0,l.length-1)]}
 
-function empezarDes(){const f=hoy(),R_=reglas(f);S=nueva('normal');Object.assign(S,{diario:f,desv:2,giro:R_.giro,per:R_.per,zn:R_.zn,n:DES_NOCHE,zd:DES_NOCHE,evdia:DES_NOCHE,diaMapa:DES_NOCHE,lv:3,chp:CASA[3].hp,enc:{ok:1,t:'casa',pr:{}}});migra();
- const k=giro('horda')?1.4:1;Object.assign(S.res,{m:Math.round(380*k),c:Math.round(420*k),f:12,b:320,med:3,p:8});S.w={pistola:3,escopeta:2,subfusil:3};S.mag={pistola:12,escopeta:6,subfusil:32};S.cur='subfusil';S.mel=1;S.mol=2;S.viajes=0;S.clima=giro('lluvia')?'lluvia':'seco';
- if(S.per=='beto')S.w.escopeta=4;if(S.per=='vero')S.res.c+=30;if(S.per=='ramon')S.res.m+=40;if(S.per=='ines')S.res.med=4;S.fz=fzMax();
- conSemilla('ini',()=>{for(let i=0;i<(giro('vecinos')?2:0)+(S.per=='nico'?1:0);i++)suma(nuevaPersona(85))});S.g0=S.gente.length;for(const b of S.ed)b.hp=maxHP(b);guardar();entra(S)}
+function empezarDes(){const f=hoy(),R_=reglas(f);S=nueva('normal');Object.assign(S,{diario:f,desv:2,giro:R_.giro,per:R_.per,zn:R_.zn,n:DES_NOCHE,zd:DES_NOCHE,evdia:DES_NOCHE,diaMapa:DES_NOCHE,lv:3,chp:CASA[3].hp,enc:{ok:1,t:'casa',pr:{}},cartas:Object.fromEntries(R_.cartas.map(k=>[k,1]))});migra();
+ const k=giro('horda')?1.4:1;Object.assign(S.res,{m:Math.round(380*k),c:Math.round(420*k),f:12,b:400,med:3,p:8});S.w={pistola:3,escopeta:2,subfusil:3};S.mag={pistola:12,escopeta:6,subfusil:32};S.cur='subfusil';S.mel=1;S.mol=2;S.viajes=0;S.clima=giro('lluvia')?'lluvia':'seco';
+ S.fz=fzMax();
+ conSemilla('ini',()=>{for(let i=0;i<(giro('vecinos')?2:0)+1;i++)suma(nuevaPersona(85))});S.g0=S.gente.length;for(const b of S.ed)b.hp=maxHP(b);guardar();entra(S)}
 
 /* ---------- puntaje y premio ---------- */
 function cuenta(gano){const ol=gano?OLAS_N:Math.max(0,(noche?.ol||1)-1),l=[['Oleadas superadas',`${ol} de ${OLAS_N}`,ol*600],['Zombies',S.kills,S.kills*8]];let e=0;
@@ -39,13 +39,13 @@ async function finDesafio(gano){if(S.cerrado)return;const f=S.diario;if(gano)for
  modal(`<h2>${gano?`¡Aguantaste! Medalla de ${md.toLowerCase()}`:`La casa cayó en la oleada ${c.ol+1}`}</h2><p style="font-size:34px">${c.p} puntos</p>
  <table class="cta">${c.l.map(([n,v,p])=>`<tr><td>${n}</td><td>${v}</td><td>${p>0?'+':''}${p}</td></tr>`).join('')}</table>
  ${ya?'<p>Ya habías cobrado el premio de hoy.</p>':`<h3>Tu premio</h3><p>${listaRes(pr)}</p><p>Te espera en tu partida principal: lo cobrás al empezar el próximo día.</p>`}
- <p>${nuevo?'<b>Desbloqueaste a Tito, el sereno.</b>':`Racha: ${diasTxt(ra)}.${r.racha>=RACHA_PJ?'':` Con ${RACHA_PJ} desbloqueás a Tito, el sereno.`}`}</p>
+ <p>${nuevo?'<b>Tito, el sereno, ya puede aparecer en tus partidas.</b>':`Racha: ${diasTxt(ra)}.${r.racha>=RACHA_PJ?'':` Con ${RACHA_PJ}, Tito, el sereno, empieza a aparecer en tus partidas.`}`}</p>
  <p id="subio">Guardando…</p><div class="row">${btn('copiar',f,'Copiar mi resultado',0,'go')}${btn('menu','','Ir al menú')}</div><h3>Tabla del día</h3><div id="tabla"></div>`);
  let ok=false;try{ok=await subePuntaje(f,d)}catch(e){}if($('subio'))$('subio').textContent=ok?'Quedó guardado en la tabla.':enClaude()?'No se pudo guardar en la tabla compartida. Tu resultado quedó en este navegador y lo podés copiar.':'Tu resultado quedó guardado en este navegador.';pintaTabla(f)}
 
 function dlgDesafio(){const f=hoy(),r=reglas(f),d=leeDes()[f],g=guardaDia(),ra=rachaHoy();modal(`<h2>Desafío del ${lindo(f)}</h2><p>Una sola noche de ${OLAS_N} oleadas, cada una peor que la anterior. A todos les toca lo mismo y se juega una vez por día. Primero construís con lo que te dan, sin límite de tiempo.</p>
- <p><img src="${PJ[r.per].u}" width="42" alt=""> <b>${PJ[r.per].n}.</b> ${PJ[r.per].d}</p><p><b>${ZONAS[r.zn].n}.</b> ${ZONAS[r.zn].d}</p><p><b>${GIROS[r.giro].n}.</b> ${GIROS[r.giro].d}</p><p><b>Oleadas:</b> los primeros, ${r.temas.map(k=>TEMAS[k].n).join(', ')} y ${ZOMB[r.jefe].n.toLowerCase()}.</p>
- <p><b>Puntaje y premio:</b> cuentan las oleadas y los zombies. Si aguantás las cinco, también cómo queda la casa, tu vida, las balas y los botiquines que te sobren. El premio va a tu partida principal.</p><p>Racha: ${diasTxt(ra)}.${leerRec().racha>=RACHA_PJ?'':` Con ${RACHA_PJ} desbloqueás a Tito, el sereno.`}</p>
+ <p><img src="${PJ[r.per].u}" width="42" alt=""> <b>Nico viene con tres cartas:</b> ${r.cartas.map(k=>`${CARTAS[k].n} (${lineas(CARTAS[k].m)})`).join('; ')}.</p><p><b>${ZONAS[r.zn].n}.</b> ${ZONAS[r.zn].d}</p><p><b>${GIROS[r.giro].n}.</b> ${GIROS[r.giro].d}</p><p><b>Oleadas:</b> los primeros, ${r.temas.map(k=>TEMAS[k].n).join(', ')} y ${ZOMB[r.jefe].n.toLowerCase()}.</p>
+ <p><b>Puntaje y premio:</b> cuentan las oleadas y los zombies. Si aguantás las cinco, también cómo queda la casa, tu vida, las balas y los botiquines que te sobren. El premio va a tu partida principal.</p><p>Racha: ${diasTxt(ra)}.${leerRec().racha>=RACHA_PJ?'':` Con ${RACHA_PJ}, Tito, el sereno, empieza a aparecer en tus partidas.`}</p>
  ${d?`<p><b>Ya lo jugaste: ${d.p} puntos.</b> Mañana hay otro.</p>`:`<label for="apodo">${enClaude()?'Tu apodo en la tabla':'Tu apodo'}</label><input id="apodo" maxlength="16" autocomplete="off" value="${esc_(apodo())}" placeholder="Anónimo">`}
  <div class="row">${d?btn('copiar',f,'Copiar mi resultado',0,'go'):btn('jugardes','',g?'Seguir':'Jugar',0,'go')}${btn('menu','','Volver')}</div><h3>Tabla de hoy</h3><div id="tabla"><p>Cargando…</p></div>`);
  $('apodo')?.addEventListener('input',e=>{try{localStorage.setItem('cuadra-apodo',e.target.value.trim())}catch(x){}});pintaTabla(f)}

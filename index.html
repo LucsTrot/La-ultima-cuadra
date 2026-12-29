@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>La última cuadra</title>
-<meta name="claude:search" content="Juego de supervivencia zombie en pixel art visto desde arriba, para teclado y mouse. De día se construye la base, se mejoran armas se rescatan sobrevivientes que cumplen tareas, se cumplen misiones, se resuelven eventos con decisiones y se sale de expedición a saquear; de noche se dispara a oleadas de zombies cada vez más difíciles. Tiene un mapa de ruta con cinco zonas de reglas propias (barrio, centro, puerto, campo y base militar), viajes en camioneta, un rescate final en helicóptero, un desafío diario de una noche con premios y tabla de puntajes, casas para ocupar y vínculos entre personajes. Un tutorial por pasos abre las pestañas de a poco. Hay personajes para desbloquear, jefes, clima y música. Mezcla de gestión, defensa de base y shooter, en español.">
+<meta name="claude:search" content="Juego de supervivencia zombie en pixel art visto desde arriba, para teclado y mouse. De día se construye la base, se mejoran armas se rescatan sobrevivientes que cumplen tareas, se cumplen misiones, se resuelven eventos con decisiones y se sale de expedición a saquear; de noche se dispara a oleadas de zombies cada vez más difíciles. Tiene un mapa de ruta con cinco zonas de reglas propias (barrio, centro, puerto, campo y base militar), viajes en camioneta, un rescate final en helicóptero, un desafío diario de una noche con premios y tabla de puntajes, casas para ocupar y vínculos entre personajes. Un tutorial por pasos abre las pestañas de a poco. El protagonista sube de nivel con cartas que traen ventajas y desventajas. Hay jefes, clima y música. Mezcla de gestión, defensa de base y shooter, en español.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Pixelify+Sans:wght@500;700&display=swap">
 <style>
@@ -36,7 +36,7 @@ img{image-rendering:pixelated;vertical-align:middle}
 #hud nav button{min-height:40px;padding:4px 12px}
 #bar{position:fixed;left:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;max-width:calc(100vw - 20px);pointer-events:none}
 #vidas{display:grid;grid-template-columns:auto 170px auto;gap:4px 8px;align-items:center;background:#241726e6;padding:6px 10px;width:max-content;max-width:100%}
-.hp{height:12px;background:#0007}.hp i{display:block;height:100%;background:var(--red)}.hp.c i{background:var(--teal)}
+.hp{height:12px;background:#0007}.hp i{display:block;height:100%;background:var(--red)}.hp.c i{background:var(--teal)}.hp.x i{background:#f0cf6a}.si{color:#9fdccf}
 #armas{display:flex;flex-wrap:wrap;gap:4px}
 #armas div{background:#241726e6;padding:4px 10px;line-height:1.05;color:var(--dim);pointer-events:auto;cursor:pointer}
 #armas .on{background:var(--ink);color:#241726}
@@ -108,6 +108,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:0}d
 <script src="campo.js"></script>
 <script src="militar.js"></script>
 <script src="desafio.js"></script>
+<script src="nico.js"></script>
 <script src="tutorial.js"></script>
 </body>
 </html>

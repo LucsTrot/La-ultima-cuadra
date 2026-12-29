@@ -10,8 +10,8 @@ const ACCES={
 const accDe=k=>S.acc?.[k]?.on,tieneAcc=(k,a)=>!!S.acc?.[k]?.l?.includes(a);
 const MANO=[{n:'Bate',dmg:30,cd:.5,r:24,k:150},{n:'Machete',dmg:52,cd:.42,r:25,k:90,cost:{m:20,c:35}},{n:'Maza con clavos',dmg:95,cd:.62,r:28,k:230,cost:{m:60,c:60,p:3}}];
 function golpea(){const M=MANO[S.mel||0];if(J.mcd>0||J.muerto||modo=='dia')return;J.mcd=M.cd;J.gol=.16;J.rel=0;son('barre');
- for(const z of zs)if(!z.fin){const dx=z.x-J.x,dy=z.y-J.y,d=Math.hypot(dx,dy);if(d>M.r+z.r)continue;const g=Math.atan2(dy,dx)-J.ang;if(d>9&&Math.abs(Math.atan2(Math.sin(g),Math.cos(g)))>1.1)continue;
-  daña(z,M.dmg*(1+.12*perk('dmg'))*(z.dor?3:1),{j:1,mel:1,k:M.k,kx:dx/(d||1),ky:dy/(d||1)});son('golpe')}
+ for(const z of zs)if(!z.fin){const dx=z.x-J.x,dy=z.y-J.y,d=Math.hypot(dx,dy);if(d>M.r+mo('alc')+z.r)continue;const g=Math.atan2(dy,dx)-J.ang;if(d>9&&Math.abs(Math.atan2(Math.sin(g),Math.cos(g)))>1.1)continue;
+  daña(z,M.dmg*(1+.12*perk('dmg'))*Math.max(.4,1+mo('mano'))*(z.dor?3:1),{j:1,mel:1,k:M.k,kx:dx/(d||1),ky:dy/(d||1)});son('golpe')}
  if(W.base&&!zs.length)return}
 const COSTO_MOL={m:14,c:4};let vuelo=[],llamas=[];
 function tiraMol(){if(!['noche','exped'].includes(modo)||J.muerto||!(S.mol>0)||J.mol>0)return;S.mol--;J.mol=.5;const d=Math.min(150,Math.hypot(R.wx-J.x,R.wy-J.y)),a=J.ang;vuelo.push({x0:J.x,y0:J.y,x1:J.x+Math.cos(a)*d,y1:J.y+Math.sin(a)*d,t:0,T:.25+d/330})}
@@ -78,15 +78,14 @@ const PJ={
  lu:{n:'Lu, la corredora',d:'Se mueve 15% más rápido y tiene 9 fuerzas por día. 15 menos de vida.',f:['#c99a4a','#d9a57c','#6d4a9a','#79c2b5','#241d28'],de:'Llegá a la noche 15.',ok:r=>r.mejor>=15},
  tito:{n:'Tito, el sereno',d:'Arranca con machete, cuatro molotovs y 3 piezas.',f:['#d8d3cc','#c98f6a','#2f4a5c','#f0cf6a','#33303f'],de:'Jugá el desafío tres días seguidos.',ok:r=>r.racha>=3}};
 for(const k in PJ){const[H,S_,B,G,p]=PJ[k].f;PJ[k].s=flash(cuerpo(JT,{H,S:S_,E:'#241726',B,b:'#0003',G,P:p,F:'#33242b'}));PJ[k].u=PJ[k].s[0].d.toDataURL()}
-const soy=k=>S?.per==k;
-const fzMax=()=>soy('lu')?9:6;
+const soy=k=>S?.per==k,tiene=k=>soy(k)||!!S?.gente?.some(g=>P_(g)[3]==k&&g.hp>=30); // como protagonista (partidas viejas) o viviendo en la casa
+const fzMax=()=>(soy('lu')?9:6)+mo('fz')+(tiene('lu')&&!soy('lu')?2:0);
 function leerRec(){let r;try{r=JSON.parse(localStorage.getItem('cuadra-rec'))}catch(e){}return{mejor:0,kills:0,partidas:0,dif:{},...r}}
 function anota(noches){if(S.diario)return''; // guarda lo sobrevivido y los zombies nuevos desde la última vez
  const r=leerRec(),antes=r.mejor;r.mejor=Math.max(r.mejor,noches);const d=r.dif[S.dif]||0,nuevo=noches>d;if(nuevo)r.dif[S.dif]=noches;const suma=Math.max(0,S.kills-(S.ka||0));r.kills+=suma;S.ka=S.kills;
- const des=Object.keys(PJ).filter(k=>PJ[k].ok&&!PJ[k].ok({...r,mejor:antes,kills:r.kills-suma})&&PJ[k].ok(r));try{localStorage.setItem('cuadra-rec',JSON.stringify(r))}catch(e){}
- return(nuevo&&d?`Récord nuevo en ${DIF[S.dif].n}: ${noches} ${noches==1?'noche':'noches'}. `:'')+(des.length?`Desbloqueaste a ${des.map(k=>PJ[k].n).join(' y ')}. `:'')}
-function dlgPersonaje(dif){const r=leerRec();modal(`<h2>¿Quién sos?</h2><div class="cards">${Object.entries(PJ).map(([k,p])=>{const no=p.ok&&!p.ok(r);return btn('empezar',dif+':'+k,`<img src="${p.u}" width="42" alt="" style="${no?'filter:brightness(0);opacity:.6':''}"><h3>${p.n}</h3><p>${p.d}</p>${no?`<p><b>${p.de}</b></p>`:''}`,no)}).join('')}</div><div class="row">${btn('menu','','Volver')}</div>`)}
-function empezar(dif,per){S=nueva(dif);S.per=per;migra();const p=per;if(p=='vero')S.res.c+=30;if(p=='beto'){S.w.escopeta=1;S.mag.escopeta=6;S.cur='escopeta';S.res.b+=30}if(p=='ines')S.res.med=3;if(p=='tito'){S.mel=1;S.mol=4;S.res.p+=3}if(p=='ramon'){S.res.m+=40;for(const b of S.ed)b.hp=maxHP(b)}if(p=='nico')suma(nuevaPersona(80));if(p=='nico')S.rescates=0;S.fz=fzMax();
+ try{localStorage.setItem('cuadra-rec',JSON.stringify(r))}catch(e){}
+ return(nuevo&&d?`Récord nuevo en ${DIF[S.dif].n}: ${noches} ${noches==1?'noche':'noches'}. `:'')}
+function empezar(dif,per,her){S=nueva(dif);S.per=per;if(her)S.her=her;migra();const p=per;if(p=='vero')S.res.c+=30;if(p=='beto'){S.w.escopeta=1;S.mag.escopeta=6;S.cur='escopeta';S.res.b+=30}if(p=='ines')S.res.med=3;if(p=='tito'){S.mel=1;S.mol=4;S.res.p+=3}if(p=='ramon'){S.res.m+=40;for(const b of S.ed)b.hp=maxHP(b)}if(p=='nico')suma(nuevaPersona(80));if(p=='nico')S.rescates=0;S.fz=fzMax();
  const r=leerRec();r.partidas++;try{localStorage.setItem('cuadra-rec',JSON.stringify(r))}catch(e){}guardar();entra(S)}
 function textoRec(){const r=leerRec();return r.mejor?`Récord: ${Object.entries(DIF).filter(([k])=>r.dif[k]).map(([k,d])=>`${r.dif[k]} ${r.dif[k]==1?'noche':'noches'} en ${d.n}`).join(', ')}. ${r.kills} zombies en total.`:''}
 function migraExtras(){S.per??='nico';S.acc??={};S.mel??=0;S.mol??=0;S.clima??='seco';SPR.jugador=PJ[S.per].s}

@@ -5,7 +5,7 @@ const OFICIO={
  saqueo:'Trae más cosas y nunca vuelve lastimado.',salud:'Todos se curan 20 más por día.',cocina:'La comida rinde: ahorra 2 por noche.'};
 const PERSONAS=[
  ['Marta','carpintera','obra'],['Rubén','policía retirado','guardia'],['Nélida','quintera','huerta'],['Chino','cartonero','saqueo'],
- ['Carla','enfermera','salud'],['Osvaldo','cocinero','cocina'],['Tito','albañil','obra'],['Romina','tiradora','guardia'],
+ ['Carla','enfermera','salud'],['Osvaldo','cocinero','cocina'],['Mingo','albañil','obra'],['Romina','tiradora','guardia'],
  ['Don Hugo','jardinero','huerta'],['Yamila','repartidora','saqueo'],['Esteban','veterinario','salud'],['Graciela','panadera','cocina'],
  ['Nahuel','herrero','obra'],['Lorena','vigiladora','guardia']];
 const TAREAS={
@@ -66,7 +66,7 @@ function pasoGente(dt){
   if(g.comp&&modo=='exped')tiraComp(g,dt);if(g.sigue||g.comp){if(dist(g,J)>20){const d=ve(g,J)&&dist(g,J)<50?[J.x-g.x,J.y-g.y]:sigue(g,W.flujo);camina(g,d[0],d[1],68,dt)}continue}
   if(modo=='dia'){g.w=(g.w||0)-dt;if(g.w<=0){g.w=azar(2,6);const h=g.p.t=='huerta'&&S.ed.find(b=>b.t=='huerta');g.tx=h?h.x*T+azar(0,16):casaC.x+azar(-75,75);g.ty=h?h.y*T+azar(4,20):(CY+3)*T+azar(10,48)}
    if(Math.hypot(g.tx-g.x,g.ty-g.y)>4&&g.w>.5)camina(g,g.tx-g.x,g.ty-g.y,24,dt);else g.pf=0;continue}
-  if(g.techo){const m=noche?.mod=='apagon'?2:1;tiraTorre(g,g.x,g.y,135,15*(1+.05*S.n)*(o=='guardia'?1.6:1)*rinde(g.p)/(1+.15*perk('torr')),1.5*(g.p.mun||1)*m,dt);if(g.a!=null)g.dir=Math.cos(g.a)>=0?1:-1;continue}
+  if(g.techo){const m=noche?.mod=='apagon'?2:1;tiraTorre(g,g.x,g.y,135,15*(1+.05*S.n)*(o=='guardia'?1.6:1)*rinde(g.p)/Math.max(.4,1+.15*perk('torr')+mo('torr')),1.5*(g.p.mun||1)*m,dt);if(g.a!=null)g.dir=Math.cos(g.a)>=0?1:-1;continue}
   // repara de noche; se mete en la casa si hay peligro
   const cerca=zs.some(z=>!z.fin&&dist(z,g)<(g.ad?80:44)),px=casaC.x,py=(CY+3)*T+7;
   let b=null,d=1e9;if(!cerca&&g.p.hp>=30&&S.res.m>0)for(const q of S.ed)if(q.hp<maxHP(q)*.9||q==g.b&&q.hp<maxHP(q)){const s=Math.hypot(q.x*T+8-g.x,q.y*T+8-g.y);if(s<d&&!zs.some(z=>Math.hypot(z.x-q.x*T-8,z.y-q.y*T-8)<50)){d=s;b=q}}

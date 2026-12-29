@@ -57,7 +57,7 @@ function trabaja(n,dt){const D=NODO[n.k],h=ben('hacha')&&n.k=='arbol'?2:1;if(mod
  n.pr+=dt/D.t*h;J.usa=Math.min(.99,n.pr);n.gp=(n.gp||0)-dt;if(n.gp<=0){n.gp=.28;son('martillo');fx.push({x:(n.x+n.tw/2)*T+azar(-6,6),y:(n.y+n.th)*T-6,vx:azar(-40,40),vy:-40,t:.3,c:D.k=='c'?MET[3]:MAD[3],s:2})}
  if(n.pr<1)return;n.pr=0;n.u++;let k=D.k,g=D.g;if(D.mix){k=sorteo(Object.keys(D.mix),x=>D.mix[x][2]);g=D.mix[k]}
  const q=ent(g[0],g[1])*(k=='m'?h:1),b=exped?exped.botin:S.res;b[k]=(b[k]||0)+q;txt.push({x:(n.x+n.tw/2)*T,y:n.y*T-4,s:`+${q} ${RES[k].toLowerCase()}`,t:1.3,c:'#f1e6cf'});son('item');avanza('nodo',n.k);
- const fin=n.u>=D.u;if(exped){if(!perk('trapo'))for(const z of zs)if(z.dor&&dist(z,J)<95)z.dor=0;if(fin&&!D.queda){n.p.oculto=1;for(let a=0;a<n.tw;a++)for(let c=0;c<n.th;c++)W.sol[id(n.x+a,n.y+c)]=0;W.flujo=null}}
+ const fin=n.u>=D.u;if(exped){if(!perk('trapo')&&!mo('trapo'))for(const z of zs)if(z.dor&&dist(z,J)<95)z.dor=0;if(fin&&!D.queda){n.p.oculto=1;for(let a=0;a<n.tw;a++)for(let c=0;c<n.th;c++)W.sol[id(n.x+a,n.y+c)]=0;W.flujo=null}}
  else{S.fz--;S.nat[n.key]={u:n.u,...(fin?{d:S.n}:{})};if(fin)sincNodos();guardar();ui()}
  if(fin&&n.k=='arbol'){son('rompe');talado()}}
 
@@ -120,7 +120,7 @@ const MIS={
  camion:{n:'El motor de la camioneta',d:'En la estación de servicio hay un motor como el tuyo. Traelo entero.',desde:3,lug:'servicio',obj:'item',b:'Una salida más por día, para siempre.'},
  chaleco:{n:'El chaleco del comisario',d:'Quedó en la comisaría, en algún cuarto del fondo.',desde:4,lug:'comisaria',obj:'item',b:'Recibís 15% menos de daño.'},
  nido:{n:'El nido del hospital',d:'De ahí salen todas las noches. Destruilo.',desde:6,lug:'hospital',obj:'nido',b:'Vienen 12% menos de zombies todas las noches.'},
- antena:{n:'Encender la antena',d:'Está en el cuartel. Tarda en arrancar y el ruido llama a la horda.',desde:7,lug:'cuartel',obj:'antena',b:'Cada mañana elegís entre cuatro habilidades en vez de tres.'},
+ antena:{n:'Encender la antena',d:'Está en el cuartel. Tarda en arrancar y el ruido llama a la horda.',desde:7,lug:'cuartel',obj:'antena',b:'Al subir de nivel elegís entre cuatro cartas en vez de tres.'},
  trofeo:{n:'El gigante de la plaza',d:'Un coloso duerme entre los árboles. No va a dormir para siempre.',desde:8,lug:'plaza',obj:'coloso',b:'30 más de vida máxima.'},
  planos:{n:'Los planos de la ferretería',d:'El dueño diseñaba sistemas de riego. Sirven para otra cosa.',desde:5,lug:'ferreteria',obj:'item',b:'Tus torretas alcanzan 20% más lejos.'}};
 const ben=k=>S.ben?.[k]?1:0,misActivas=()=>Object.keys(S.mis||{}).filter(k=>!ben(k));
