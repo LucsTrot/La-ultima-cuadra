@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>La última cuadra</title>
+<meta name="claude:search" content="Juego de supervivencia zombie en pixel art visto desde arriba, para teclado y mouse. De día se construye la base, se mejoran armas se rescatan sobrevivientes que cumplen tareas, se cumplen misiones, se resuelven eventos con decisiones y se sale de expedición a saquear; de noche se dispara a oleadas de zombies cada vez más difíciles. Tiene un mapa de ruta con cinco zonas de reglas propias (barrio, centro, puerto, campo y base militar), viajes en camioneta, un rescate final en helicóptero, un desafío diario de una noche con premios y tabla de puntajes, casas para ocupar y vínculos entre personajes. Un tutorial por pasos abre las pestañas de a poco. Hay personajes para desbloquear, jefes, clima y música. Mezcla de gestión, defensa de base y shooter, en español.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#241726;--p2:#38253a;--p3:#4d3550;--ink:#f1e6cf;--dim:#c3b0b4;--red:#e2483d;--teal:#79c2b5}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.2 "Jersey 15",ui-monospace,monospace;overflow:hidden;user-select:none}
+h1,h2,h3{font-family:"Pixelify Sans","Jersey 15",monospace;line-height:1.05;margin:0}
+h2{font-size:32px}h3{font-size:21px}p{margin:0}
+button{font:inherit;color:var(--ink);background:var(--p3);border:0;padding:8px 14px;min-height:44px;cursor:pointer;box-shadow:inset 0 -4px #0004,inset 0 2px #fff2}
+button:hover:not(:disabled){background:#654769}button:active:not(:disabled){transform:translateY(2px)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.go{background:var(--red);color:#fff}button.go:hover:not(:disabled){background:#f25f50}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
+img{image-rendering:pixelated;vertical-align:middle}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Pantalla del juego"></canvas>
+
+<style>
+#hud{position:fixed;inset:0 0 auto 0;display:flex;flex-wrap:wrap;gap:6px 10px;padding:10px;align-items:flex-start;pointer-events:none}
+#hud>*{background:#241726e6;padding:6px 10px;pointer-events:auto}
+#res{display:flex;flex-wrap:wrap;gap:4px 14px}#res span{display:flex;gap:5px;align-items:center}
+#fase b{font-family:"Pixelify Sans",monospace;font-size:22px}
+#hud nav{margin-left:auto;display:flex;gap:6px;background:none;padding:0}
+#hud nav button{min-height:40px;padding:4px 12px}
+#bar{position:fixed;left:10px;bottom:10px;display:flex;flex-direction:column;gap:6px;max-width:calc(100vw - 20px);pointer-events:none}
+#vidas{display:grid;grid-template-columns:auto 170px auto;gap:4px 8px;align-items:center;background:#241726e6;padding:6px 10px;width:max-content;max-width:100%}
+.hp{height:12px;background:#0007}.hp i{display:block;height:100%;background:var(--red)}.hp.c i{background:var(--teal)}
+#armas{display:flex;flex-wrap:wrap;gap:4px}
+#armas div{background:#241726e6;padding:4px 10px;line-height:1.05;color:var(--dim);pointer-events:auto;cursor:pointer}
+#armas .on{background:var(--ink);color:#241726}
+#toast{position:fixed;left:50%;top:104px;transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 2px #000,2px 0 #000,-2px 0 #000,0 -2px #000;width:min(560px,90vw)}
+#toast b{display:block;font:700 34px/1.05 "Pixelify Sans",monospace}
+#hint{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#241726e6;padding:6px 12px;pointer-events:none;max-width:90vw}
+</style>
+<div id="hud" hidden><div id="res"></div><div id="fase"></div><nav><button id="bson">Sonido y música</button><button id="bpau">Pausa</button></nav></div>
+<div id="toast" role="status"></div><div id="hint" hidden></div>
+<div id="bar" hidden><div id="vidas"></div><div id="armas"></div></div>
+
+<style>
+#panel{position:fixed;right:0;top:66px;bottom:0;width:min(350px,100vw);background:var(--bg);display:flex;flex-direction:column}
+#tabs{display:flex;flex-wrap:wrap}#tabs button{flex:1 1 22%;min-height:38px;font-size:19px;padding:6px 2px;box-shadow:none;background:var(--p2);color:var(--dim)}
+#tabs .on{background:var(--bg);color:var(--ink);box-shadow:inset 0 4px var(--red)}
+#cont{flex:1;overflow-y:auto;padding:12px;display:grid;gap:8px;align-content:start;grid-auto-rows:max-content;scrollbar-color:var(--p3) transparent}
+.it{background:var(--p2);padding:9px 10px;display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 10px;text-align:left;width:100%;align-items:center}
+.it p{color:var(--dim);font-size:18px}.it .cost{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.it .cost button{margin-left:auto}.it.sel{background:var(--ink);color:#241726}.it.sel p{color:#5b4349}
+.tar{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}.tar button{min-height:36px;padding:3px 9px;font-size:18px}.tar .on{background:var(--ink);color:#241726}
+.ops{display:grid;gap:8px}.ops button{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between;text-align:left;align-items:center}.ops small{width:100%;font-size:17px;color:var(--dim)}
+details{border-top:2px solid var(--p3);padding-top:6px}summary{cursor:pointer;min-height:30px;color:var(--teal)}.ac{padding:8px 0}.ac p{font-size:17px}
+.cta{border-collapse:collapse;width:100%;max-width:420px}.cta td{padding:2px 8px 2px 0;border-bottom:1px solid var(--p3)}.cta td:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
+.mapa{position:relative}.mapa img{width:100%;display:block}.mapa span{position:absolute;transform:translateX(-50%);background:#241726e6;padding:0 5px;font-size:clamp(14px,2.2vw,19px);white-space:nowrap}#cont .mapa span{font-size:13px;padding:0 3px}.mapa .aca{background:var(--red);color:#fff}.mapa .lejos{color:var(--dim)}
+.no{color:#ff8f80}.it.sel .no{color:#a8221a}
+#pie{padding:10px 12px;background:var(--p2);display:grid;gap:8px}#pie p{font-size:18px;color:var(--dim)}
+#pie .go{font:700 23px "Pixelify Sans",monospace;min-height:52px}
+@media(max-width:920px){#panel{top:114px}#toast{top:150px}}
+@media(max-width:620px){#panel{top:auto;height:52%;width:100vw}}
+</style>
+<aside id="panel" hidden><div id="tabs"></div><div id="cont"></div><div id="pie"></div></aside>
+
+<style>
+#guia{position:fixed;left:10px;bottom:170px;width:min(330px,calc(100vw - 20px));background:var(--ink);color:#241726;padding:14px 16px;display:grid;gap:8px}
+#guia .row button{min-height:40px;padding:4px 12px}#guia [data-a=tutfin]{background:#d9c8b4;color:#241726}
+.guiar{outline:3px solid #f0cf6a;outline-offset:-3px;animation:guiar 1s infinite alternate}@keyframes guiar{to{outline-color:#f0cf6a55}}
+@media(max-width:1100px){#guia{width:260px;bottom:120px;padding:10px 12px;font-size:18px}}
+@media(max-width:620px){#guia{bottom:auto;top:120px}}
+</style>
+<aside id="guia" aria-live="polite" hidden></aside>
+
+<style>
+#modal{position:fixed;inset:0;display:grid;place-items:safe center;padding:16px;overflow:auto;background:#1a0f1cb8}
+#modal>div{background:var(--bg);padding:24px;width:min(800px,100%);display:grid;gap:14px}
+#modal.menu{background:none;place-items:start;padding:clamp(20px,6vw,80px)}
+#modal.menu>div{background:none;padding:0;width:min(430px,100%);gap:16px}
+#modal h1{font-size:clamp(44px,7vw,76px);line-height:.92;text-shadow:0 5px #241726}
+.menu p{text-shadow:0 2px #241726;font-size:22px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.cards button{display:grid;gap:6px;text-align:left;align-content:start;padding:16px;min-height:130px}
+.cards p{color:var(--dim)}
+input{font:inherit;color:var(--ink);background:var(--p2);border:0;padding:8px 12px;min-height:44px;width:min(280px,100%);box-shadow:inset 0 3px #0004}ol{margin:0;padding-left:30px;display:grid;gap:4px}ol span{color:var(--dim)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;margin:0}dt{color:var(--teal)}dd{margin:0}
+</style>
+<div id="modal" class="menu"><div><h1>La última cuadra</h1><p>Cargando…</p></div></div>
+<script src="datos.js"></script>
+<script src="arte.js"></script>
+<script src="juego.js"></script>
+<script src="mapa.js"></script>
+<script src="gente.js"></script>
+<script src="defensas.js"></script>
+<script src="eventos.js"></script>
+<script src="interfaz.js"></script>
+<script src="extras.js"></script>
+<script src="cuadra.js"></script>
+<script src="zonas.js"></script>
+<script src="puerto.js"></script>
+<script src="campo.js"></script>
+<script src="militar.js"></script>
+<script src="desafio.js"></script>
+<script src="tutorial.js"></script>
+</body>
+</html>
