@@ -25,8 +25,8 @@ function dibExtras(){for(const l of llamas){cx.fillStyle='#ff9a3d44';cx.beginPat
 function panelArmas(){let h=`<p>Con F pegás con el arma de mano: no hace ruido y a los dormidos les hace el triple. Cada arma de fuego lleva un accesorio por vez.</p>`;
  const m=S.mel||0,N=MANO[m+1];h+=`<div class="it" style="grid-template-columns:1fr"><div><h3>De mano: ${MANO[m].n}</h3><p>Daño ${MANO[m].dmg}${N?`. Sigue: ${N.n}, daño ${N.dmg}.`:'. Es la mejor que hay.'}</p></div>${N?`<div class="cost">${cst(conTaller(N.cost))}${btn('mano','','Cambiar',!puede(conTaller(N.cost)))}</div>`:''}</div>
  <div class="it" style="grid-template-columns:1fr"><div><h3>Molotov: tenés ${S.mol||0}</h3><p>Con G la tirás hacia el mouse. Quema el piso y prende el aceite. Máximo 6.</p></div><div class="cost">${cst(COSTO_MOL)}${btn('molotov','','Armar una',!puede(COSTO_MOL)||S.mol>=6)}</div></div>`;
- return h+Object.keys(ARMAS).map(k=>{const A=ARMAS[k],l=S.w[k],lock=S.lv<A.casa,mx=l>=MAXARMA,c=!mx&&costoArma(k),a=stat(k),s2=l&&!mx?a.dmg/(1+.25*(l-1))*(1+.25*l):0;
-  const ac=!l?'':`<details ${S.verAcc==k?'open':''} data-k="${k}"><summary>Accesorio: ${accDe(k)?ACCES[accDe(k)].n:'ninguno'}</summary>${Object.keys(ACCES).filter(x=>!ACCES[x].no.includes(k)).map(x=>{const X=ACCES[x],t=tieneAcc(k,x);return`<div class="ac"><b>${X.n}</b><p>${X.d}</p><div class="cost">${t?'':cst(conTaller(X.cost))}${btn('acces',k+':'+x,t?accDe(k)==x?'Sacar':'Poner':'Fabricar',!t&&!puede(conTaller(X.cost)),accDe(k)==x?'go':'')}</div></div>`}).join('')}</details>`;
+ return h+Object.keys(ARMAS).filter(k=>!ARMAS[k].uni||S.w[k]).map(k=>{const A=ARMAS[k],l=S.w[k],lock=S.lv<A.casa,mx=l>=MAXARMA,c=!mx&&costoArma(k),a=stat(k),s2=l&&!mx?a.dmg/(1+.25*(l-1))*(1+.25*l):0;
+  const ac=A.uni?btn('tomauni',k,S.uni==k?'La llevás en la tecla 7':'Llevarla en la tecla 7',S.uni==k):!l?'':`<details ${S.verAcc==k?'open':''} data-k="${k}"><summary>Accesorio: ${accDe(k)?ACCES[accDe(k)].n:'ninguno'}</summary>${Object.keys(ACCES).filter(x=>!ACCES[x].no.includes(k)).map(x=>{const X=ACCES[x],t=tieneAcc(k,x);return`<div class="ac"><b>${X.n}</b><p>${X.d}</p><div class="cost">${t?'':cst(conTaller(X.cost))}${btn('acces',k+':'+x,t?accDe(k)==x?'Sacar':'Poner':'Fabricar',!t&&!puede(conTaller(X.cost)),accDe(k)==x?'go':'')}</div></div>`}).join('')}</details>`;
   return`<div class="it" style="grid-template-columns:1fr"><div><h3>${A.n}${l?`, nivel ${l}`:''}</h3><p>${A.d}</p><p>Daño ${Math.round(a.dmg)}${A.pel?` × ${A.pel}`:''}${s2?` → ${Math.round(s2)}`:''} · ${A.rate} por segundo · cargador ${a.mag}</p></div>${lock?`<p>Se habilita con la casa nivel ${A.casa}.</p>`:mx?'<p>Está al máximo.</p>':`<div class="cost">${cst(c)}${btn('arma',k,l?'Mejorar':'Fabricar',!puede(c),l?'':'go')}</div>`}${ac}</div>`}).join('')}
 
 /* ---------- jefes ---------- */
@@ -37,7 +37,7 @@ ZOMB.coloso.jefe=1;
 const jefeSpr=pal=>flash(PIES.map(p=>{const a=agrandar(sprite([...ZT,...p],pal),2);return{d:a,i:espejo(a)}}));
 SPR.llamador=jefeSpr(P('#e9e4da','#b79ac0','#5a2a5c','#401d44','#2f1a30',{E:'#ff4a3a',M:'#ff4a3a',R:'#e9e4da'}));
 SPR.apagador=jefeSpr(P('#1a2a38','#6f9aa8','#1f3a4c','#142836','#101c28',{E:'#8ff4ff',M:'#8ff4ff',R:'#8ff4ff'}));
-const jefeDe=n=>['coloso','llamador','apagador'][(n/5-1)%3];
+const jefeDe=n=>['coloso','llamador','apagador'][(Math.floor(n/5)+2)%3];
 const JTXT={coloso:'Un gigante que rompe todo llega en la última oleada.',llamador:'Llega en la última oleada y no para de llamar a más zombies. Bajalo rápido.',apagador:'Llega en la última oleada y apaga las torretas, generadores y luces que tenga cerca.'};
 const modInfo=n=>modDe(n)=='jefe'?{n:ZOMB[jefeDe(n)].n,d:JTXT[jefeDe(n)]}:MODS[modDe(n)];
 const apagado=(x,y)=>zs.some(z=>z.t=='apagador'&&!z.fin&&Math.hypot(z.x-x,z.y-y)<105);

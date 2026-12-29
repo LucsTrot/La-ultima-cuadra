@@ -12,7 +12,7 @@ function blanco_(){const b=W.base?S.ed.filter(b=>b.t=='baliza'):[],v=zs.filter(z
 function estalla(o){boom(o.x,o.y,RAD,110+7*S.n);if(!J.muerto&&Math.hypot(J.x-o.x,J.y-o.y)<RAD-3)lastima(30);if(modo!='noche'&&modo!='exped')return;
  for(const g of pisables().slice())if(Math.hypot(g.x-o.x,g.y-o.y)<RAD-3)hiere(g,18);
  if(W.base){for(const b of S.ed.slice()){const c=centro(b);if(Math.hypot(c.x-o.x,c.y-o.y)<RAD)rompe(b,38)}const dx=Math.max(CX*T-o.x,0,o.x-(CX+4)*T),dy=Math.max(CY*T-o.y,0,o.y-(CY+3)*T);if(Math.hypot(dx,dy)<RAD*.7)pegaCasa(24)}}
-function pasoArtilleria(dt){if(noche?!enMilitar():W.lug!='arsenal')return;
+function pasoArtilleria(dt){if(noche?.asalto)return;if(noche?!enMilitar():W.lug!='arsenal')return;
  for(const o of W.obus||[]){o.t-=dt;if(o.t<=0){o.fin=1;estalla(o);if(modo!='noche'&&modo!='exped')return}}if(W.obus)W.obus=W.obus.filter(o=>!o.fin);
  if(noche&&(noche.tregua>0||!noche.ol||noche.heli))return;W.art=(W.art??4)-dt;if(W.art>0)return;W.art=noche?azar(4.6,6.2):azar(3.2,4.6);for(let i=0;i<(noche?ent(1,2):2);i++)marca(...blanco_())}
 EDIF.baliza={n:'Baliza',d:'La artillería la toma como blanco. Ponela lejos de la casa, por donde vienen ellos, y las bombas te hacen el trabajo. Máximo 3.',cost:{m:5,c:18},hp:620,solid:1,casa:1,max:3,zona:'militar'};

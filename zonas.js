@@ -17,7 +17,7 @@ const RUTAS={
  trigal:{a:'campo',n:'El trigal',d:'Largo, con más cajas. Salen de adentro del trigo, que se prende fuego. Tres barricadas.',w:225,z:.95,paradas:3,cof:3},
  minas:{a:'militar',n:'La ruta minada',d:'Corta. Hay minas en el camino: disparales antes de pasarles por encima. Dos barricadas.',w:160,z:1,paradas:2,cof:1},
  bosque:{a:'militar',n:'El bosque',d:'Largo y cerrado, con más cajas y soldados sueltos. Tres barricadas.',w:230,z:.8,paradas:3,cof:3}};
-const ORDEN=Object.keys(ZONAS),sigZona=()=>ORDEN[ORDEN.indexOf(zonaAct())+1],nochesAca=()=>S.n-(S.zd||1),LLEGADA={};
+const ORDEN=Object.keys(ZONAS),ordenZ=()=>S?.orden||ORDEN,sigZona=()=>ordenZ()[ordenZ().indexOf(zonaAct())+1],nochesAca=()=>S.n-(S.zd||1),LLEGADA={};
 const conEl=n=>n.replace(/^El /,'el ').replace(/^La /,'la '),alZona=n=>n.replace(/^El /,'al ').replace(/^La /,'a la ');
 const zonaAct=()=>S?.zn||'barrio',enZona=o=>!o.zona||o.zona==zonaAct()||!!o.tb?.includes(zonaAct());
 const puedeIrse=()=>!!S&&!S.diario&&!!ZONAS[sigZona()]&&nochesAca()>=NOCHES_ZONA;
@@ -131,14 +131,14 @@ LLEGADA.centro=()=>({t:'Llegaste al centro',d:'Encontraste una casa en un playó
  [SPR.escudo[0].d.toDataURL(),'Antidisturbios','De frente casi no le entran las balas. Golpealo con F para abrirle la guardia, quemalo o agarralo de costado con torretas.']],p:''});
 function dlgLlegada(b,mal){pausa=true;const e=Object.entries(b).filter(([,v])=>v),L=LLEGADA[zonaAct()]();modal(`<h2>${L.t}</h2><p>${mal?'La camioneta quedó destrozada: perdiste parte de los materiales y esta noche arrancás con heridas. ':''}${e.length?'En la ruta juntaste '+e.map(([k,v])=>ic(k,' '+v)).join('  ')+'. ':''}${L.d}</p>
  ${L.f.map(([s,t,d])=>`<div class="it" style="grid-template-columns:42px 1fr"><img src="${s}" width="36" alt=""><div><h3>${t}</h3><p>${d}</p></div></div>`).join('')}
- <p>${L.p} Hay lugares nuevos para saquear. Por la mudanza, esta noche vienen menos.</p><div class="row">${btn('volver','','A trabajar',0,'go')}</div>`)}
+ <p>${L.p} Hay lugares nuevos para saquear. Por la mudanza, esta noche vienen menos.</p>${txtRegla(zonaAct())}<div class="row">${btn('volver','','A trabajar',0,'go')}</div>`)}
 
 /* ---------- mapa de ruta ---------- */
-const MAPA_IMG=lienzo(400,170,(r,g)=>{semilla=91;r('#7d7a45',0,0,400,170);for(let i=0;i<2600;i++)r(['#8b8750','#6f6d3d','#99935a'][i%3],rs()*400|0,rs()*170|0,rs()<.3?3:1,1);
+const mapaImg=o=>lienzo(400,170,(r,g)=>{semilla=91;r('#7d7a45',0,0,400,170);for(let i=0;i<2600;i++)r(['#8b8750','#6f6d3d','#99935a'][i%3],rs()*400|0,rs()*170|0,rs()<.3?3:1,1);
  for(let x=150;x<290;x++){const y=128+Math.sin(x/17)*8|0;r('#3f6f82',x,y,1,170-y);if(rs()<.4)r('#8fc0cc',x,y+4+rs()*34|0,4,1);r('#c9b98f',x,y-2,1,2)}
  for(let y=0;y<62;y+=5){r('#c9a24c',262,y,76,2);r('#a8863c',262,y+2,76,1)}
  const pts=Object.values(ZONAS).map(z=>[z.x*4,z.y*1.7]),cam=(a,b,al,c,q)=>{for(let i=0;i<=120;i++){const t=i/120,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t+Math.sin(t*Math.PI)*al;if(q&&i%4>1)continue;r('#33242f',x-2|0,y-2|0,5,5);r(c,x-1|0,y-1|0,3,3)}};
- cam(pts[0],pts[1],-24,'#c3b0b4');cam(pts[0],pts[1],34,'#a8713f',1);cam(pts[1],pts[2],-16,'#c3b0b4');cam(pts[1],pts[2],22,'#a8713f',1);cam(pts[2],pts[3],-18,'#c3b0b4');cam(pts[2],pts[3],20,'#a8713f',1);cam(pts[3],pts[4],-16,'#c3b0b4');cam(pts[3],pts[4],18,'#a8713f',1);
+ for(let k=0;k<4;k++){const a=pts[ORDEN.indexOf(o[k])],b=pts[ORDEN.indexOf(o[k+1])];cam(a,b,-18,'#c3b0b4');cam(a,b,22,'#a8713f',1)}
  for(let i=0;i<26;i++){const x=rs()*380|0,y=rs()*140|0;if(pts.some(p=>Math.hypot(p[0]-x-15,p[1]-y-19)<44)||x>130&&x<290&&y>70)continue;g.drawImage(ARBOLES[i%3],x,y,15,19)}
  const c=(i,s,dx,dy,w,h)=>g.drawImage(s,pts[i][0]+dx|0,pts[i][1]+dy|0,w,h);g.imageSmoothingEnabled=false;
  c(0,CASAS[1],-17,-26,34,33);c(0,RUINA,-34,-16,20,20);c(0,RUINA,18,-14,20,20);
@@ -146,10 +146,10 @@ const MAPA_IMG=lienzo(400,170,(r,g)=>{semilla=91;r('#7d7a45',0,0,400,170);for(le
  {const X=pts[2][0]|0,Y=pts[2][1]|0;['#c0443c','#5f8f86','#c98a3c'].forEach((q,i)=>{r('#1c1020',X-26+i*16,Y-4,16,10);r(q,X-25+i*16,Y-3,14,8)});r('#1c1020',X+18,Y-34,3,40);r('#1c1020',X-8,Y-34,40,3);r('#d8a23c',X-7,Y-33,38,1);r('#1c1020',X-4,Y-31,1,14)}
  {const X=pts[3][0]|0,Y=pts[3][1]|0;r('#1c1020',X-14,Y-12,26,18);r('#a8413a',X-13,Y-11,24,16);r('#1c1020',X-16,Y-16,30,5);r('#6a4a35',X-15,Y-15,28,3);r('#1c1020',X+14,Y-22,11,28);r(MET[0],X+15,Y-21,9,26);r(MET[3],X+15,Y-21,2,26)}
  {const X=pts[4][0]|0,Y=pts[4][1]|0;r('#1c1020',X-22,Y-8,42,16);r('#686c47',X-21,Y-7,40,14);for(let i=0;i<8;i++)r('#4d5a3a',X-20+i*5,Y-4,2,8);r('#1c1020',X+8,Y-28,10,22);r('#8d9aa3',X+9,Y-27,8,6);r('#1c1020',X-23,Y+8,46,3)}});
-const MAPA_U=MAPA_IMG.toDataURL();
-const mapaHtml=()=>`<div class="mapa"><img src="${MAPA_U}" alt="Mapa con las cinco zonas"><div>${Object.entries(ZONAS).map(([k,z])=>`<span class="${k==zonaAct()?'aca':''}" style="left:${z.x}%;top:${z.y+9}%">${z.n}</span>`).join('')}</div></div>`;
-function panelMapa(){const z=ZONAS[zonaAct()],sig=sigZona();return`${mapaHtml()}<h3>Estás en ${conEl(z.n)}</h3><p>${z.d}</p>`+(!sig?`<p>${S.final?'El helicóptero ya vino. Podés seguir acá sin fin.':esFinal(S.n)?'<b>Es la última noche.</b> Cuando caiga el General, corré al helipuerto.':`El helicóptero llega al final de la quinta noche acá. Faltan ${NOCHES_ZONA-nochesAca()} noches, contando la de hoy.`}</p>`:puedeIrse()?`<p>El camino ${alZona(ZONAS[sig].n)} está abierto. Te conviene ir temprano: al llegar tenés el día entero para armar la casa nueva.</p>${btn('mapa','','Elegir el camino',0,'go')}`:`<p>Para que se abra el camino ${alZona(ZONAS[sig].n)} tenés que aguantar ${NOCHES_ZONA-nochesAca()==1?'una noche más':(NOCHES_ZONA-nochesAca())+' noches más'} acá.</p>`)}
-function dlgMapa(){if(!puedeIrse()||modo!='dia')return;pausa=true;const c=carga();modal(`<h2>¿Por dónde vamos?</h2>${mapaHtml()}<div class="cards">${Object.entries(RUTAS).filter(([,r])=>r.a==sigZona()).map(([k,r])=>btn('viajar',k,`<h3>${r.n}</h3><p>${r.d}</p>`)).join('')}</div>
+const mapasU={},mapaU=()=>{const k=ordenZ().join();return mapasU[k]??=mapaImg(ordenZ()).toDataURL()};
+const mapaHtml=()=>`<div class="mapa"><img src="${mapaU()}" alt="Mapa con las cinco zonas"><div>${Object.entries(ZONAS).map(([k,z])=>`<span class="${k==zonaAct()?'aca':''}" style="left:${z.x}%;top:${z.y+9}%">${ordenZ().indexOf(k)+1}. ${z.n}</span>`).join('')}</div></div>`;
+function panelMapa(){const z=ZONAS[zonaAct()],sig=sigZona();return`${mapaHtml()}<h3>Estás en ${conEl(z.n)}</h3><p>${z.d}</p>${txtRegla(zonaAct())}${txtPel()}`+(!sig?`<p>${S.final?'El helicóptero ya vino. Podés seguir acá sin fin.':esFinal(S.n)?'<b>Es la última noche.</b> Cuando caiga el General, corré al helipuerto.':`El helicóptero llega al final de la quinta noche acá. Faltan ${NOCHES_ZONA-nochesAca()} noches, contando la de hoy.`}</p>`:puedeIrse()?`<p>El camino ${alZona(ZONAS[sig].n)} está abierto. Te conviene ir temprano: al llegar tenés el día entero para armar la casa nueva.</p>${btn('mapa','','Elegir el camino',0,'go')}`:`<p>Para que se abra el camino ${alZona(ZONAS[sig].n)} tenés que aguantar ${NOCHES_ZONA-nochesAca()==1?'una noche más':(NOCHES_ZONA-nochesAca())+' noches más'} acá.</p>`)}
+function dlgMapa(){if(!puedeIrse()||modo!='dia')return;pausa=true;const c=carga();modal(`<h2>¿Por dónde vamos?</h2>${mapaHtml()}${txtRegla(sigZona())}<div class="cards">${Object.entries(RUTAS).filter(([,r])=>r.a==sigZona()).map(([k,r])=>btn('viajar',k,`<h3>${r.n}</h3><p>${r.d}</p>`)).join('')}</div>
  <p><b>Va con vos:</b> tu gente, las armas, tu nivel y tus cartas, los beneficios de misiones, la comida, las balas y los botiquines. De lo construido recuperás parte: en total cargás ${ic('m',' '+c.m)} ${ic('c',' '+c.c)} ${ic('p',' '+c.p)} (la camioneta lleva hasta ${topeCarga()} de madera y ${topeCarga()} de chatarra).</p>
  <p><b>Se queda:</b> la casa, las defensas y la cuadra. La casa nueva es de nivel ${nivelNuevo()}. No se puede volver.</p><div class="row">${btn('volver','','Todavía no')}</div>`)}
 

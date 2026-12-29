@@ -14,7 +14,7 @@ La partida se guarda sola en el navegador de cada persona. Cada computadora tien
 | --- | --- |
 | WASD | Moverte |
 | Mouse | Apuntar, disparar y construir |
-| 1 a 6 o rueda | Cambiar de arma |
+| 1 a 7 o rueda | Cambiar de arma |
 | R | Recargar |
 | E | Abrir cajas, talar, reparar |
 | F | Golpear |

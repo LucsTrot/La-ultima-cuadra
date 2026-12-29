@@ -57,7 +57,7 @@ const MODS={
  desafio:{n:'Desafío',d:'Cinco oleadas, cada una peor que la anterior.'},
  final:{n:'La última noche',d:'El helicóptero sale a buscarte. En la última oleada viene el General; cuando caiga, corré al helipuerto.'}
 };
-const modDe=n=>S?.diario?'desafio':esFinal(n)?'final':n%5==0?'jefe':n<3?'nada':['luna','corrida','apagon','niebla'][n%4];
+const modDe=n=>S?.diario?'desafio':esFinal(n)?'final':esJefe(n)?'jefe':n<3?'nada':modZona()||['luna','corrida','apagon','niebla'][n%4];
 const DIRS=['norte','sur','este','oeste'];
 function dirsDe(n){if(n==1)return[0];const k=n<3?1:n<6?2:n<9?3:4,a=[];for(let i=0;a.length<k;i++){const d=(n*3+i*(n%2?1:3))%4;if(!a.includes(d))a.push(d)}return a}
 

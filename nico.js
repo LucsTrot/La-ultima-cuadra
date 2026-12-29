@@ -39,8 +39,8 @@ function recalcula(){MO={};if(!S)return;const pon=(m,f=1)=>{for(const k in m)MO[
 
 /* ---------- experiencia ---------- */
 const xpNec=l=>Math.round(20+14*l+2.2*l*l),NOMPJ=()=>S?PJ[S.per]?.n.split(',')[0]:'Nico';
-const xpDe=z=>ZOMB[z.t].jefe?70:z.t=='nido'?40:Math.max(1,Math.round((ZOMB[z.t].w>4&&z.t=='perro'?1:ZOMB[z.t].w||1)*2));
-function ganaXp(z,o){if(S.diario)return;if(o.mel&&mo('robo')&&!J.muerto)J.hp=Math.min(vidaMax(),J.hp+mo('robo'));S.xp+=xpDe(z)*(o.j?1:.5);while(S.xp>=xpNec(S.niv)){S.xp-=xpNec(S.niv);S.niv++;S.pnv=(S.pnv||0)+1;son('gana');txt.push({x:J.x,y:J.y-24,s:`¡Nivel ${S.niv}!`,t:1.8,c:'#f0cf6a'})}}
+const xpDe=z=>ZOMB[z.t].xp||(ZOMB[z.t].jefe?70:z.t=='nido'?40:Math.max(1,Math.round((ZOMB[z.t].w>4&&z.t=='perro'?1:ZOMB[z.t].w||1)*2))*(z.el?2:1));
+function ganaXp(z,o){if(S.diario)return;if(o.mel&&mo('robo')&&!J.muerto)J.hp=Math.min(vidaMax(),J.hp+mo('robo'));S.xp+=xpDe(z)*(o.j?1:.5)*(1+.08*(S.pel||0));while(S.xp>=xpNec(S.niv)){S.xp-=xpNec(S.niv);S.niv++;S.pnv=(S.pnv||0)+1;son('gana');txt.push({x:J.x,y:J.y-24,s:`¡Nivel ${S.niv}!`,t:1.8,c:'#f0cf6a'})}}
 const xpHtml=()=>S.diario?'':`<span>Nivel ${S.niv}</span><div class="hp x"><i style="width:${Math.min(100,S.xp/xpNec(S.niv)*100)}%"></i></div><span>${S.pnv?'+'+S.pnv:Math.floor(S.xp/xpNec(S.niv)*100)+'%'}</span>`;
 function reparte(){ // se guarda qué salió para que recargar la página no cambie las cartas
  const lv=S.niv-S.pnv+1;if(S.ofe?.lv==lv)return S.ofe;let l;

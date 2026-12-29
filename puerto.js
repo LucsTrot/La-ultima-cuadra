@@ -9,7 +9,7 @@ const secado=(x,y)=>bombas().some(b=>Math.hypot(b.x*T+8-x,b.y*T+8-y)<alcBomba(b)
 function mojado(x,y){ // sirve para la base y para el barco
  if(W?.base)return enPuerto()&&y>(W.mar??MAR_BAJA)&&(y>MAR_BAJA||!secado(x,y));
  return!!W?.hunde&&(W.hunde.d>0?x<W.hunde.x:x>W.hunde.x)}
-const frenoZ=z=>(enPasto(z)&&z.t!='perro'?.8:1)*(W.agua?.7:mojado(z.x,z.y)?z.t=='ahogado'?1.75:.68:1);
+const frenoZ=z=>(z.hel>tiempo?.4:1)*(z.ace>tiempo?1.5:1)*(enPasto(z)&&z.t!='perro'?.8:1)*(W.agua?.7:mojado(z.x,z.y)?z.t=='ahogado'?1.75:.68:1);
 const frenoJ=()=>W.agua?.76:mojado(J.x,J.y)?.72:1;
 const sumergido=z=>z.t=='ahogado'&&!z.dor&&!z.fin&&mojado(z.x,z.y)&&!(z.vis>tiempo);
 function pasoAgua(dt){for(const z of zs)if(z.t=='ahogado'&&(dist(z,J)<34&&!J.muerto||z.ar>0||z.fu>0))z.vis=tiempo+1.6;

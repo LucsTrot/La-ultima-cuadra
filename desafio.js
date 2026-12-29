@@ -1,6 +1,6 @@
 // Desafío diario: una noche, cinco oleadas, puntaje por cómo terminás y premio para la partida principal.
 const OLAS_N=5,DES_NOCHE=8,OLA_PESO=[22,34,46,56,60],BALAS_TOPE=250,RACHA_PJ=3;
-const nomNoche=()=>S.diario?'Desafío':`Noche ${S.n}`;
+const nomNoche=()=>noche?.asalto?'Asalto':S.diario?'Desafío':`Noche ${S.n}`;
 const GIROS={lluvia:{n:'Diluvio',d:'Llueve toda la noche: el fuego dura menos.'},horda:{n:'Horda doble',d:'Vienen 30% más de zombies, pero arrancás con 40% más de materiales.'},manos:{n:'A mano',d:'No se pueden construir torretas. Tus armas pegan 30% más.'},vecinos:{n:'Casa llena',d:'Arrancás con dos personas a cargo.'}};
 // tema de las oleadas 2, 3 y 4; la 1 es común y en la 5 llega un jefe
 const TEMAS={corren:{n:'estampida',l:['corredor']},pesan:{n:'pesados',l:['gordo','blindado']},escupen:{n:'escupidores',l:['escupidor']},saltan:{n:'saltadores',l:['saltador']},zona:{n:'los de la zona',l:null}};

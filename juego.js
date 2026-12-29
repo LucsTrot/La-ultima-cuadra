@@ -17,7 +17,7 @@ function nueva(dif){return{v:1,dif,n:1,res:{m:70,c:35,f:4,b:60,med:1,p:0},lv:1,c
 const perk=k=>S.perks[k]||0;
 const vidaMax=()=>Math.max(40,mo('vida')+100+20*perk('vida')+30*ben('trofeo')-(soy('beto')?20:soy('lu')?15:0));
 const maxHP=b=>Math.round(EDIF[b.t].hp*(['muro','puerta','chapa'].includes(b.t)?(tiene('ramon')?1.35:1)*(1+mo('muro')):1)*(1+.6*(b.l-1)));
-const casaMax=()=>CASA[S.lv].hp;
+const casaMax=()=>Math.round(CASA[S.lv].hp*(pel(8)?.8:1));
 const viajesMax=()=>2+mo('viaje')+perk('viaje')+ben('camion');
 const conDesc=c=>Object.fromEntries(Object.entries(c).map(([k,v])=>[k,Math.ceil(v*Math.max(.45,1-.1*perk('obra')+mo('obra')))]));
 const puede=c=>Object.entries(c).every(([k,v])=>S.res[k]>=v);
@@ -25,7 +25,7 @@ const pagar=c=>{if(!puede(c))return false;for(const k in c)S.res[k]-=c[k];return
 const costoEd=t=>{const c=conDesc(EDIF[t].cost);if(tiene('vero')&&['torreta','generador','fuego'].includes(t))for(const k in c)c[k]=Math.ceil(c[k]*.8);return c};
 const costoSubir=b=>conDesc(Object.fromEntries(Object.entries({...EDIF[b.t].cost,...(b.l==2&&(EDIF[b.t].dmg||b.t=='chapa')?{p:(EDIF[b.t].cost.p||0)+1}:{})}).map(([k,v])=>[k,Math.ceil(v*(k=='p'?1:1.2*b.l+.2))])));
 const costoArma=k=>{const l=S.w[k];return conTaller(l?{c:18*l+(ARMAS[k].cost?.c||0)*.2*l|0,p:l}:ARMAS[k].cost)};
-const stat=k=>{const a={...ARMAS[k],rate:ARMAS[k].rate*Math.max(.4,1+mo('cad'))},l=(S.w[k]||1)-1,x=accDe(k);return{...a,sil:x=='silenciador',inc:x=='incendiarias',crit:x=='canon'?.1:0,vida:(a.vida||.75)*(x=='canon'?1.3:1),spr:a.spr*(x=='canon'?.4:1)*Math.max(.25,1+mo('punt')),pier:(a.pier||1)+(x=='punta'?2:0)+mo('pier'),dmg:a.dmg*(1+.25*l)*Math.max(.4,1+.12*perk('dmg')+mo('dmg'))*(mo('furia')&&J.hp<vidaMax()*.4?1+mo('furia'):1)*(giro('manos')?1.3:1)*(x=='silenciador'?.9:x=='incendiarias'?.85:1),mag:Math.round((x=='cargador'?1.8:1)*a.mag*Math.max(.4,1+mo('carg'))*(1+.15*l)),rel:a.rel*(x=='cargador'?1.15:1)*Math.pow(.85,perk('rel'))*(1-.05*l)/Math.max(.4,1+mo('rel'))}};
+const stat=k=>{const a={...ARMAS[k],rate:ARMAS[k].rate*Math.max(.4,1+mo('cad'))},l=(S.w[k]||1)-1,x=accDe(k);return{...a,sil:x=='silenciador',inc:a.inc||x=='incendiarias',crit:x=='canon'?.1:0,vida:(a.vida||.75)*(x=='canon'?1.3:1),spr:a.spr*(x=='canon'?.4:1)*Math.max(.25,1+mo('punt')),pier:(a.pier||1)+(x=='punta'?2:0)+mo('pier'),dmg:a.dmg*(1+.25*l)*Math.max(.4,1+.12*perk('dmg')+mo('dmg'))*(mo('furia')&&J.hp<vidaMax()*.4?1+mo('furia'):1)*(giro('manos')?1.3:1)*(x=='silenciador'?.9:x=='incendiarias'?.85:1),mag:Math.round((x=='cargador'?1.8:1)*a.mag*Math.max(.4,1+mo('carg'))*(1+.15*l)),rel:a.rel*(x=='cargador'?1.15:1)*Math.pow(.85,perk('rel'))*(1-.05*l)/Math.max(.4,1+mo('rel'))}};
 function costoReparar(){let f=1-S.chp/casaMax(),m=f*25*S.lv;for(const b of S.ed)m+=(1-b.hp/maxHP(b))*5*b.l;for(const L of lotesUso())m+=(1-L.l.hp/LHP)*30;return Math.ceil(m)}
 function guardar(){if(S.cerrado)return;S.res.med=Math.min(TOPE_MED,S.res.med);try{localStorage.setItem(S.diario?'cuadra-dia':'cuadra',JSON.stringify(S))}catch(e){}}
 function leer(k='cuadra'){try{const s=JSON.parse(localStorage.getItem(k));return s&&s.v==1?s:null}catch(e){return null}}
@@ -70,7 +70,7 @@ function flujoDesde(ini,costo){
 function flujoBase(){const ini=[];for(let a=0;a<4;a++)for(let b=0;b<3;b++)ini.push([CX+a,CY+b]);for(const L of lotesUso())for(let a=0;a<4;a++)for(let b=0;b<3;b++)ini.push([L.x+a,L.y+b]);
  W.flujo=flujoDesde(ini,i=>{const b=W.grid[i];return b?EDIF[b.t].solid?3+Math.ceil(b.hp/45):2:1});W.sucio=false}
 function choca(x,y,q){const tx=Math.floor(x/T),ty=Math.floor(y/T);if(!dentro(tx,ty))return true;const i=id(tx,ty);if(W.sol[i])return true;const b=W.grid[i];
- return !!b&&!!EDIF[b.t].solid&&!(q=='p'&&b.t=='puerta')&&!(q=='s'&&(b.t=='muro'||b.t=='chapa'||b.t=='puerta'))}
+ return !!b&&!!EDIF[b.t].solid&&!((q=='p'||q=='a')&&b.t=='puerta')&&!(q=='s'&&(b.t=='muro'||b.t=='chapa'||b.t=='puerta'))}
 function libre(x,y,r,q){return!(choca(x-r,y-r,q)||choca(x+r,y-r,q)||choca(x-r,y+r,q)||choca(x+r,y+r,q))}
 function mover(e,dx,dy,r,q){let m=0;const at=!libre(e.x,e.y,r,q);if(at||libre(e.x+dx,e.y,r,q)){e.x+=dx;m|=1}if(at||libre(e.x,e.y+dy,r,q)){e.y+=dy;m|=2}
  e.x=lim(e.x,r,W.w*T-r);e.y=lim(e.y,r,W.h*T-r);return m}
@@ -138,13 +138,13 @@ function sigue(z,F=W.flujo){const x=lim(z.x/T|0,0,W.w-1),y=lim(z.y/T|0,0,W.h-1);
 /* ---------- jugador ---------- */
 function recarga(){const a=stat(S.cur),m=S.mag[S.cur]||0;if(J.rel>0||m>=a.mag||(!a.inf&&S.res.b<(a.ammo||1)))return;J.rel=a.rel;son('recarga')}
 function cambia(k){if(!S.w[k]||k==S.cur)return;S.cur=k;J.rel=0;J.cd=.15}
-function cura(){if(modo=='menu'||J.muerto||S.res.med<1||J.hp>=vidaMax())return;S.res.med--;const cu=Math.round((tiene('ines')?80:50)*Math.max(.3,1+mo('cura')));J.hp=Math.min(vidaMax(),J.hp+cu);son('cura');txt.push({x:J.x,y:J.y-18,s:'+'+cu,t:.8,c:'#79c2b5'})}
+function cura(){if(modo=='menu'||J.muerto||S.res.med<1||J.hp>=vidaMax())return;S.res.med--;const cu=Math.round((tiene('ines')?80:50)*Math.max(.3,1+mo('cura'))*(pel(7)?.7:1));J.hp=Math.min(vidaMax(),J.hp+cu);son('cura');txt.push({x:J.x,y:J.y-18,s:'+'+cu,t:.8,c:'#79c2b5'})}
 function esquiva(){if(J.dcd>0||J.muerto)return;let[x,y]=teclas();if(!x&&!y)x=J.dir;J.dx=x;J.dy=y;J.dash=.16;J.dcd=1.1*Math.max(.3,1+mo('esq'))}
 const teclas=()=>{let x=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),y=(K.KeyS||K.ArrowDown?1:0)-(K.KeyW||K.ArrowUp?1:0),l=Math.hypot(x,y)||1;return[x/l,y/l]};
 function dispara(){
  const a=stat(S.cur);if(J.cd>0||J.rel>0)return;if(!(S.mag[S.cur]>0)){recarga();if(J.rel<=0&&!a.inf){aviso('Sin balas','La pistola nunca se queda sin munición: tecla 1.');J.cd=.5;R.b=false}return}
  S.mag[S.cur]--;J.cd=1/a.rate;tiroPrende();const o={x:J.x+Math.cos(J.ang)*9,y:J.y-3+Math.sin(J.ang)*9};
- for(let i=0;i<(a.pel||1);i++){const g=J.ang+azar(-a.spr,a.spr),v=a.boom?230:440;bs.push({...o,vx:Math.cos(g)*v,vy:Math.sin(g)*v,t:a.vida,inc:a.inc,crit:a.crit,d:a.dmg,pi:a.pier||1,ya:[],j:1,boom:a.boom,k:a.pel?55:30})}
+ for(let i=0;i<(a.pel||1);i++){const g=J.ang+azar(-a.spr,a.spr),v=a.boom?230:440;bs.push({...o,vx:Math.cos(g)*v,vy:Math.sin(g)*v,t:a.vida,inc:a.inc,crit:a.crit,d:a.dmg,pi:a.pier||1,ya:[],j:1,boom:a.boom,k:a.k||(a.pel?55:30),uni:a.uni?S.cur:0})}
  fx.push({...o,t:.05,luz:1});sacudon=Math.max(sacudon,a.pel||a.boom?2.5:.8);son(a.pel?'escopeta':a.boom?'lanza':S.cur=='precision'?'preciso':'tiro');
  for(const z of zs)if(z.dor&&dist(z,J)<(a.sil?30:100))z.dor=0;
  if(S.mag[S.cur]<=0)recarga()}
@@ -169,18 +169,19 @@ function cercano(){ // qué puede hacer con E
 function usar(dt){const q=cercano();if(!q)return;
  if(q.al>=0)tapaAlc(q.al,dt);else if(q.o)tocaObj(dt);else if(q.n)trabaja(q.n,dt);
  else if(q.l){J.usa=W.cautivo.t+=dt/1.3;if(J.usa>=1)suelta_()}
- else if(q.c){J.usa=q.c.t+=dt/.8;if(q.c.t>=1){q.c.ab=1;avanza('caja');const L=LUGARES[W.lug].loot,ks=Object.keys(L);for(let i=0;i<2;i++){let s=Math.random()*ks.reduce((a,k)=>a+L[k][2],0);for(const k of ks)if((s-=L[k][2])<=0){const n=Math.max(1,Math.round(ent(L[k][0],L[k][1])*(COND[W.cond].l||1)*plusComp()*(giro('horda')?1.4:1)*Math.max(.4,1+.2*perk('loot')+mo('loot'))*(S.mapa==S.n?1.5:1)*(1+.03*(S.n-1)*(k!='p'&&k!='med'))));exped.botin[k]=(exped.botin[k]||0)+n;txt.push({x:q.c.x,y:q.c.y-10-i*9,s:`+${n} ${RES[k].toLowerCase()}`,t:1.4,c:'#f1e6cf'});break}}son('cofre')}}
+ else if(q.c){J.usa=q.c.t+=dt/.8;if(q.c.t>=1){q.c.ab=1;avanza('caja');const L=LUGARES[W.lug].loot,ks=Object.keys(L);for(let i=0;i<2;i++){let s=Math.random()*ks.reduce((a,k)=>a+L[k][2],0);for(const k of ks)if((s-=L[k][2])<=0){const n=Math.max(1,Math.round(ent(L[k][0],L[k][1])*(COND[W.cond].l||1)*plusComp()*(giro('horda')?1.4:1)*Math.max(.4,1+.2*perk('loot')+mo('loot'))*(S.mapa==S.n?1.5:1)*masBotin()*(1+.03*(S.n-1)*(k!='p'&&k!='med'))));exped.botin[k]=(exped.botin[k]||0)+n;txt.push({x:q.c.x,y:q.c.y-10-i*9,s:`+${n} ${RES[k].toLowerCase()}`,t:1.4,c:'#f1e6cf'});break}}son('cofre')}}
  else if(q.sale){K.KeyE=false;vuelve(false)}
  else{J.rep=(J.rep||0)-dt;J.usa=.5;if(J.rep<=0){J.rep=.25;if(S.res.m<1)return;S.res.m--;if(q.b){q.b.hp=Math.min(maxHP(q.b),q.b.hp+22);W.sucio=true}else if(q.lote)q.lote.hp=Math.min(LHP,q.lote.hp+18);else S.chp=Math.min(casaMax(),S.chp+18);son('martillo')}}}
 
 /* ---------- balas, torretas, objetos ---------- */
 function pasoB(dt){for(const b of bs){b.t-=dt;for(let i=0;i<2&&b.t>0;i++){b.x+=b.vx*dt/2;b.y+=b.vy*dt/2;const tx=Math.floor(b.x/T),ty=Math.floor((b.y+3)/T);
-  if(!dentro(tx,ty)||W.sol[id(tx,ty)]==1){b.t=0;if(b.boom){b.ex=1;boom(b.x,b.y,b.boom,b.d)}else fx.push({x:b.x,y:b.y,vx:0,vy:-20,t:.12,c:'#d8c98f',s:2});break}
+  if(!dentro(tx,ty)||W.sol[id(tx,ty)]==1){b.t=0;if(b.boom){b.ex=1;(boom(b.x,b.y,b.boom,b.d),b.uni&&efectoUni(b))}else fx.push({x:b.x,y:b.y,vx:0,vy:-20,t:.12,c:'#d8c98f',s:2});break}
   if(b.inc&&W.base){const q=W.grid[id(tx,ty)];if(q?.t=='aceite')enciende(q)}
+  if(b.hum&&W.base){if(W.sol[id(tx,ty)]==2){b.t=0;pegaCasa(b.d*.4);break}const q=W.grid[id(tx,ty)];if(q&&EDIF[q.t].solid){b.t=0;rompe(q,b.d*.6);break}}
   if(b.acid){if(!J.muerto&&Math.hypot(b.x-J.x,b.y-J.y+3)<7){engancha(b);lastima(b.d);b.t=0}else{const g=pisables().find(g=>Math.hypot(b.x-g.x,b.y-g.y+3)<7);if(g){hiere(g,b.d);b.t=0}}continue}
-  for(const z of zs)if(!z.fin&&!b.ya.includes(z)&&!sumergido(z)){const al=ZOMB[z.t].jefe?14:7;if(Math.abs(b.x-z.x)<z.r+2&&b.y<z.y+7&&b.y>z.y-al-3){if(b.boom){b.t=0;b.ex=1;boom(b.x,b.y,b.boom,b.d);break}
-   const s=Math.hypot(b.vx,b.vy);b.ya.push(z);if(b.inc)prendeZ(z,2.5);daña(z,b.d,{j:b.j,crit:b.crit,k:b.k,kx:b.vx/s,ky:b.vy/s});fx.push({x:b.x,y:b.y,vx:b.vx*.1,vy:azar(-30,10),t:.2,c:'#a3262b',s:2});if(--b.pi<=0){b.t=0;break}}}}
-  if(b.t<=0&&b.boom&&!b.ex)boom(b.x,b.y,b.boom,b.d)}
+  for(const z of zs)if(!z.fin&&!b.ya.includes(z)&&!sumergido(z)){const al=ZOMB[z.t].jefe?14:7;if(Math.abs(b.x-z.x)<z.r+2&&b.y<z.y+7&&b.y>z.y-al-3){if(b.boom){b.t=0;b.ex=1;(boom(b.x,b.y,b.boom,b.d),b.uni&&efectoUni(b));break}
+   const s=Math.hypot(b.vx,b.vy);b.ya.push(z);if(b.inc)prendeZ(z,2.5);daña(z,b.d,{j:b.j,crit:b.crit,k:b.k,kx:b.vx/s,ky:b.vy/s});if(b.uni)efectoUni(b,z);fx.push({x:b.x,y:b.y,vx:b.vx*.1,vy:azar(-30,10),t:.2,c:'#a3262b',s:2});if(--b.pi<=0){b.t=0;break}}}}
+  if(b.t<=0&&b.boom&&!b.ex)(boom(b.x,b.y,b.boom,b.d),b.uni&&efectoUni(b))}
  bs=bs.filter(b=>b.t>0)}
 function tiraTorre(o,x,y,rng,dmg,rate,dt){o.cd=(o.cd||0)-dt;if(o.cd>0)return;let m=null,d=rng;for(const z of zs)if(!z.fin&&!sumergido(z)){const q=Math.hypot(z.x-x,z.y-y)*(enPasto(z)?1.8:1);if(q<d){d=q;m=z}}if(!m)return;
  o.cd=1/rate/(noche?.mod=='apagon'?.5:1);const a=Math.atan2(m.y-4-y,m.x-x);o.a=a;bs.push({x:x+Math.cos(a)*8,y:y+Math.sin(a)*8,vx:Math.cos(a)*330,vy:Math.sin(a)*330,t:.4,d:dmg*Math.max(.4,1+.15*perk('torr')+mo('torr')),pi:1,ya:[],k:8});fx.push({x:x+Math.cos(a)*9,y:y+Math.sin(a)*9,t:.04,luz:1});son('torreta')}
@@ -202,14 +203,14 @@ function empiezaNoche(){
  aviso(nomNoche(),(hambre?'Faltó comida: arrancás más débil. ':'')+modInfo(n).n+': '+modInfo(n).d+(llueve()?' Además, llueve.':''));vuelo=[];llamas=[];son('noche');ui()}
 function lanzaOleada(){
  const N=noche,n=S.n,f=DIF[S.dif].z;N.ol++;N.tregua=0;obra=null;
- let p=S.diario?olaPeso(N.ol):(5+n*2.6+n*n*.11)*(1+.22*(N.ol-1))*f*(ZONAS[zonaAct()].f||1)*S.ruido*(giro('horda')?1.3:1)*(ben('nido')?.88:1);while(p>0){const t=S.diario?olaTipo(N.ol):N.mod=='corrida'&&Math.random()<.75?'corredor':tipoAzar(n);p-=ZOMB[t].w;N.cola.push(t)}
- if(N.mod=='jefe'&&N.ol==N.tot)for(let i=0;i<1+(n/15|0);i++)N.cola.unshift(jefeDe(n));if(N.mod=='final'&&N.ol==N.tot)N.cola.unshift('general','coloso');
+ let p=S.diario?olaPeso(N.ol):(5+n*2.6+n*n*.11)*(1+.22*(N.ol-1))*f*(ZONAS[zonaAct()].f||1)*S.ruido*masZ()*(giro('horda')?1.3:1)*(ben('nido')?.88:1);while(p>0){const t=S.diario?olaTipo(N.ol):N.mod=='corrida'&&Math.random()<.75?'corredor':tipoAzar(n);p-=ZOMB[t].w;N.cola.push(t)}
+ if(N.mod=='jefe'&&N.ol==N.tot)for(let i=0;i<1+(n/15|0)+pel(5);i++)N.cola.unshift(jefeDe(n));if(N.mod=='final'&&N.ol==N.tot)N.cola.unshift(...(pel(10)?['general','coloso','llamador','apagador']:['general','coloso']));
  if(S.diario&&N.ol==N.tot)N.cola.unshift(reglas(S.diario).jefe);N.sp=0;N.vel=Math.max(.12,16/N.cola.length);aviso(`Oleada ${N.ol} de ${N.tot}`+(S.diario?': '+olaNombre(N.ol):''),'Vienen por el '+N.dirs.map(d=>DIRS[d]).join(', '));son('cuerno');ui()}
 function nace(t){if(naceAlc(t))return;let d=noche.dirs[ent(0,noche.dirs.length-1)];if(enPuerto()){if(ZOMB[t].jefe){if(d==1)d=0}else if(d==1)t='ahogado';else if(t=='ahogado')d=1}for(let i=0;i<30;i++){const x=d<2?ent(6,W.w-7):d==2?W.w-2:1,y=d==0?1:d==1?W.h-2:ent(5,W.h-6);if(!W.sol[id(x,y)]&&W.flujo[id(x,y)]<1e8){if(t=='cavador')bajo.push({x:x*T+8,y:y*T+8});else creaZ(t,x*T+8,y*T+8);return}}noche.cola.push(t)}
 function pasoNoche(dt){const N=noche;pasoBajo(dt);pasoMar(dt);pasoArtilleria(dt);if(N.heli)return pasoHeli(dt);
  if(N.tregua>0){N.tregua-=dt;if(N.tregua<=0)lanzaOleada();return}
  N.sp-=dt;if(N.cola.length&&N.sp<=0&&zs.length<110){N.sp=N.vel;nace(N.cola.shift())}
- if(!N.cola.length&&!zs.length&&!bajo.length){if(N.ol>=N.tot)S.diario?finDesafio(1):N.mod=='final'?llamaHeli():amanece();else{N.tregua=14+mo('treg');recargaAceite();aviso('Tregua',N.tregua+' segundos para construir y reparar. Enter: que vengan ya.');ui()}}}
+ if(!N.cola.length&&!zs.length&&!bajo.length&&modo=='noche'){if(N.ol>=N.tot)N.asalto?finAsalto():S.diario?finDesafio(1):N.mod=='final'?llamaHeli():amanece();else{N.tregua=(pel(4)?7:14)+mo('treg');recargaAceite();aviso('Tregua',N.tregua+' segundos para construir y reparar. Enter: que vengan ya.');ui()}}}
 function amanece(){
  its.forEach(i=>S.res[i.k]+=i.n);{const g=baseW.suelo.getContext('2d');g.globalAlpha=.75;g.drawImage(baseW.limpio,0,0);g.globalAlpha=1}its=[];bs=[];recargaAceite();const n=S.n,g={};
  g.f=S.ed.filter(b=>b.t=='huerta').reduce((a,b)=>a+1+b.l+ben('semillas')+(S.clima=='lluvia'?1:0),0);g.b=ben('vecinos')*8;if(S.enc?.t=='casa'&&!S.enc.ok&&!noche.toc)cobraEnc();const de=S.ed.filter(b=>b.t=='desarme').reduce((a,b)=>a+9*b.l,0);g.m=de+6;g.c=de+4;
@@ -219,7 +220,7 @@ function perdiste(){S.rec=anota(S.n-1);modo='fin';son('pierde');zs.forEach(z=>z.
 
 /* ---------- expediciones ---------- */
 function sale(k){if(modo!='dia'||S.viajes<1||!zonaDe(k)||zonaDe(k).u)return;const Z=zonaDe(k);Z.u=1;S.visto[k]=S.n;parte(k,Z.c)}
-function parte(k,c,lote){S.viajes--;guardar();obra=elegido=null;exped={k,botin:{},t:TIEMPO_EXP*(COND[c].t||1),sp:0};J.base=[J.x,J.y];J.hp=vidaMax();bs=[];its=[];fx=[];vuelo=[];llamas=[];armarExped(k,c);modo='exped';gs=[];if(lote==null)ponCautivo();ponComp();if(!S.mag[S.cur])recarga();
+function parte(k,c,lote){S.viajes--;guardar();obra=elegido=null;exped={k,botin:{},t:TIEMPO_EXP*(COND[c].t||1)*(reglaZ()=='depositos'?.75:1),sp:0};J.base=[J.x,J.y];J.hp=vidaMax();bs=[];its=[];fx=[];vuelo=[];llamas=[];armarExped(k,c);modo='exped';gs=[];if(lote==null)ponCautivo();ponComp();if(!S.mag[S.cur])recarga();
  aviso(LUGARES[k].n+(COND[c].n?': '+COND[c].n.toLowerCase():''),W.obj?'Misión: '+MIS[W.obj.m].n+'. Seguí la flecha amarilla.':'Abrí cajas con E y volvé a la camioneta antes de que llegue la horda.');if(lote!=null)preparaCasona(lote);ui()}
 function pasoExped(dt){if(exped.viaje)return pasoViaje(dt);const e=exped;const a=e.t;e.t-=dt;if(a>0&&e.t<=0){aviso('Llega la horda','¡A la camioneta!');son('cuerno')}
  if(e.t<=0){e.sp-=dt;if(e.sp<=0&&zs.length<70){e.sp=Math.max(.5,2.2+e.t*.03);const c=W.lib.filter(([x,y])=>Math.hypot(x*T-J.x,y*T-J.y)>110);if(c.length){const[x,y]=c[ent(0,c.length-1)];creaZ(tipoAzar(S.n+1),x*T+8,y*T+8)}}}
